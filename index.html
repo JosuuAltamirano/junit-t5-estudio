@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T5 - JUnit | Estudio Examen</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #1a1d27;
+    --bg3: #242736;
+    --accent: #4f9cf9;
+    --accent2: #7c6af7;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --code-bg: #1e2235;
+    --border: #2d3248;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.6; }
+
+  /* NAV */
+  nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .nav-inner { display: flex; overflow-x: auto; gap: 0; scrollbar-width: none; }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-btn { background: none; border: none; color: var(--text2); padding: 14px 18px; cursor: pointer; font-size: 14px; white-space: nowrap; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-btn:hover { color: var(--text); }
+
+  /* SECTIONS */
+  .section { display: none; padding: 16px; max-width: 800px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card-title { font-size: 18px; font-weight: 700; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card-title .icon { font-size: 20px; }
+
+  /* BADGE */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .badge-blue { background: rgba(79,156,249,0.15); color: var(--accent); }
+  .badge-purple { background: rgba(124,106,247,0.15); color: var(--accent2); }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  /* TABLE */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tbl th { background: var(--bg3); color: var(--accent); text-align: left; padding: 10px 12px; }
+  .tbl td { padding: 9px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+  .tbl tr:hover td { background: rgba(255,255,255,0.02); }
+  code { background: var(--code-bg); color: #7dd3fc; padding: 1px 6px; border-radius: 4px; font-size: 13px; font-family: 'Fira Code', 'Cascadia Code', monospace; }
+
+  /* CODE BLOCK */
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: 'Fira Code', 'Cascadia Code', monospace; font-size: 13px; line-height: 1.7; margin: 10px 0; }
+  .kw { color: #c792ea; } /* keyword */
+  .fn { color: #82aaff; } /* function */
+  .st { color: #c3e88d; } /* string */
+  .nm { color: #f78c6c; } /* number */
+  .cm { color: #546e7a; font-style: italic; } /* comment */
+  .an { color: #ffcb6b; } /* annotation */
+  .ty { color: #80cbc4; } /* type */
+
+  /* LIST */
+  ul.list { padding-left: 20px; }
+  ul.list li { margin-bottom: 6px; color: var(--text2); }
+  ul.list li strong { color: var(--text); }
+
+  /* QUIZ */
+  .quiz-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+  .quiz-q { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+  .quiz-num { color: var(--accent2); font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; transition: all 0.15s; background: var(--bg3); }
+  .option:hover { border-color: var(--accent2); }
+  .option.correct { border-color: var(--green); background: rgba(34,197,94,0.08); }
+  .option.wrong { border-color: var(--red); background: rgba(239,68,68,0.08); }
+  .option.correct .opt-letter { background: var(--green); color: #fff; }
+  .option.wrong .opt-letter { background: var(--red); color: #fff; }
+  .opt-letter { min-width: 26px; height: 26px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text2); flex-shrink: 0; margin-top: 1px; }
+  .opt-text { font-size: 14px; line-height: 1.5; }
+  .explanation { display: none; margin-top: 12px; padding: 12px; background: rgba(79,156,249,0.08); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 14px; color: var(--text2); }
+  .explanation.show { display: block; }
+  .quiz-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .score-bar { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-around; text-align: center; }
+  .score-item { }
+  .score-num { font-size: 28px; font-weight: 700; }
+  .score-label { font-size: 12px; color: var(--text2); }
+  .btn { background: var(--accent2); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: opacity 0.2s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* TREE */
+  .tree { font-family: monospace; font-size: 14px; background: var(--code-bg); border-radius: 8px; padding: 14px; line-height: 2; }
+  .tree .dir { color: var(--accent); font-weight: 700; }
+  .tree .file { color: #c3e88d; }
+  .tree .comment { color: #546e7a; }
+
+  /* TAGS */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+  /* HEADER */
+  .page-header { background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%); border-bottom: 1px solid var(--border); padding: 20px 16px 16px; text-align: center; }
+  .page-header h1 { font-size: 22px; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .page-header p { color: var(--text2); font-size: 13px; margin-top: 4px; }
+
+  /* PROGRESS */
+  .progress-wrap { background: var(--border); border-radius: 99px; height: 6px; margin-bottom: 16px; }
+  .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.3s; }
+
+  /* CHEATSHEET GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 500px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .mini-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .mini-card h4 { color: var(--accent); font-size: 13px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .mini-card p, .mini-card li { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+  .mini-card strong { color: var(--text); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  /* FLASH */
+  .flash-card { background: var(--bg2); border: 2px solid var(--border); border-radius: 16px; padding: 30px 20px; text-align: center; margin-bottom: 16px; min-height: 160px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; transition: border-color 0.2s; }
+  .flash-card:hover { border-color: var(--accent2); }
+  .flash-front { font-size: 18px; font-weight: 700; }
+  .flash-back { display: none; font-size: 15px; color: var(--text2); margin-top: 12px; }
+  .flash-card.flipped .flash-back { display: block; }
+  .flash-card.flipped .flash-front { color: var(--accent); }
+  .flash-hint { font-size: 12px; color: var(--text2); margin-bottom: 12px; text-align: center; }
+  .flash-nav { display: flex; justify-content: space-between; align-items: center; }
+  .flash-counter { color: var(--text2); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>T5 — JUnit &amp; Pruebas</h1>
+  <p>Entornos de Desarrollo · Examen 11/06/2025</p>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showSection('teoria')">📚 Teoría</button>
+    <button class="nav-btn" onclick="showSection('anotaciones')">🏷️ Anotaciones</button>
+    <button class="nav-btn" onclick="showSection('asserts')">✅ Asserts</button>
+    <button class="nav-btn" onclick="showSection('codigo')">💻 Código</button>
+    <button class="nav-btn" onclick="showSection('flashcards')">🃏 Flash</button>
+    <button class="nav-btn" onclick="showSection('quiz')">🎯 Test</button>
+  </div>
+</nav>
+
+<!-- ===== TEORÍA ===== -->
+<div class="section active" id="teoria">
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔬</span> ¿Qué es JUnit?</div>
+    <ul class="list">
+      <li><strong>Framework de testing para Java</strong> — el estándar de facto.</li>
+      <li>Permite escribir pruebas unitarias como código Java.</li>
+      <li>Ejecuta las pruebas automáticamente.</li>
+      <li>Informa qué pruebas pasan ✅ y cuáles fallan ❌.</li>
+      <li>Está integrado en la mayoría de IDEs (IntelliJ, Eclipse, VS Code…).</li>
+      <li>Actúa como <strong>documentación viva</strong> del comportamiento esperado del código.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">⚙️</span> Requisitos</div>
+    <ul class="list">
+      <li>Java <strong>17 o superior</strong></li>
+      <li>Gestor de dependencias: <strong>Gradle</strong> (o Maven)</li>
+      <li>Versión JUnit usada en clase: <strong>JUnit 6</strong> (junit-bom 6.0.2+)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📁</span> Estructura del proyecto</div>
+    <div class="tree">
+      <span class="dir">src/</span><br>
+      &nbsp;&nbsp;├── <span class="dir">main/</span><br>
+      &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="dir">java/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">→ código del programa</span><br>
+      &nbsp;&nbsp;└── <span class="dir">test/</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="dir">java/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">→ código de las pruebas</span>
+    </div>
+    <hr class="divider">
+    <p style="font-size:14px; color: var(--text2); margin-top:8px;">
+      <strong style="color:var(--text)">Convención de nombres:</strong> Por cada clase en <code>src/main/java</code> existe una clase en <code>src/test/java</code> con el mismo nombre + <code>Test</code> al final.
+    </p>
+    <div style="margin-top:10px;">
+      <span class="badge badge-blue">Calculadora.java</span>
+      <span style="color:var(--text2); margin: 0 8px;">→</span>
+      <span class="badge badge-green">CalculadoraTest.java</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📦</span> Dependencias en build.gradle.kts</div>
+    <pre><span class="fn">dependencies</span> {
+    <span class="fn">testImplementation</span>(<span class="fn">platform</span>(<span class="st">"org.junit:junit-bom:6.0.2"</span>))
+    <span class="fn">testImplementation</span>(<span class="st">"org.junit.jupiter:junit-jupiter"</span>)
+    <span class="fn">testRuntimeOnly</span>(<span class="st">"org.junit.platform:junit-platform-launcher"</span>)
+}</pre>
+    <p style="font-size:13px; color:var(--text2)">JUnit ya viene integrado en Gradle, pero el proyecto nuevo suele traer JUnit 5 — hay que actualizar a 6.0.2+.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🏗️</span> Organización de tests</div>
+    <ul class="list">
+      <li><strong>Un fichero de test por clase.</strong></li>
+      <li>Nombre: nombre de la clase original + <code>Test</code></li>
+      <li>Habitualmente <strong>varios tests por método</strong> (casos normales, límite, error…)</li>
+      <li>Cada test describe: <em>qué método se prueba</em>, <em>en qué situación</em>, <em>qué se espera</em>.</li>
+    </ul>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+      <span class="badge badge-yellow">curarSumaVida()</span>
+      <span class="badge badge-yellow">curarNoSuperaMaximo()</span>
+      <span class="badge badge-yellow">curarAUnMuertoNoFunciona()</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">▶️</span> Ejecución de tests</div>
+    <ul class="list">
+      <li><strong>Un solo test:</strong> cursor sobre el método → icono <em>Play verde</em> del margen izquierdo, o clic derecho → Run 'nombreDelTest()'</li>
+      <li><strong>Todos los tests de una clase:</strong> icono <em>Play verde</em> junto al nombre de la clase, o clic derecho → Run 'NombreClaseTest'</li>
+      <li><strong>Todos los tests con Gradle:</strong></li>
+    </ul>
+    <pre><span class="fn">./gradlew</span> test</pre>
+    <hr class="divider">
+    <div style="display:flex; gap:16px; margin-top:4px;">
+      <span>🟢 <strong>Verde</strong> = todo correcto</span>
+      <span>🔴 <strong>Rojo</strong> = al menos un problema</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> Truco: tests no implementados</div>
+    <p style="font-size:14px; color:var(--text2); margin-bottom:10px;">Un método de test <strong>vacío</strong> pasa automáticamente (no deseable). Si aún no lo has implementado, escribe:</p>
+    <pre><span class="fn">fail</span>(<span class="st">"No yet implemented"</span>);</pre>
+    <p style="font-size:13px; color:var(--text2); margin-top:8px;">Así el test fallará hasta que lo implementes, evitando olvidarte.</p>
+  </div>
+
+</div>
+
+<!-- ===== ANOTACIONES ===== -->
+<div class="section" id="anotaciones">
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🏷️</span> ¿Para qué sirven las anotaciones?</div>
+    <p style="font-size:14px; color:var(--text2)">Le indican al framework <strong>qué es cada método</strong> y <strong>cuándo debe ejecutarlo</strong> dentro del proceso de pruebas.</p>
+  </div>
+
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Anotación</th>
+          <th>Para qué sirve</th>
+          <th>Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>@Test</code></td>
+          <td>Marca un método como prueba</td>
+          <td><span class="badge badge-blue">Más usada</span></td>
+        </tr>
+        <tr>
+          <td><code>@BeforeEach</code></td>
+          <td>Se ejecuta <strong>antes</strong> de cada test</td>
+          <td>Inicializar datos</td>
+        </tr>
+        <tr>
+          <td><code>@AfterEach</code></td>
+          <td>Se ejecuta <strong>después</strong> de cada test</td>
+          <td>Limpiar recursos</td>
+        </tr>
+        <tr>
+          <td><code>@BeforeAll</code></td>
+          <td>Una vez antes de <em>todos</em> los tests</td>
+          <td>Debe ser <code>static</code></td>
+        </tr>
+        <tr>
+          <td><code>@AfterAll</code></td>
+          <td>Una vez después de <em>todos</em> los tests</td>
+          <td>Debe ser <code>static</code></td>
+        </tr>
+        <tr>
+          <td><code>@Disabled</code></td>
+          <td>Desactiva un test temporalmente</td>
+          <td><code>@Disabled("Pendiente")</code></td>
+        </tr>
+        <tr>
+          <td><code>@DisplayName</code></td>
+          <td>Nombre legible del test en el informe</td>
+          <td><code>"Suma con positivos"</code></td>
+        </tr>
+        <tr>
+          <td><code>@ParameterizedTest</code></td>
+          <td>Test con múltiples parámetros</td>
+          <td>+ <code>@ValueSource</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📝</span> Orden de ejecución</div>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px;">
+      <span class="badge badge-purple">@BeforeAll</span>
+      <span style="color:var(--text2)">→ (para cada test):</span>
+      <span class="badge badge-yellow">@BeforeEach</span>
+      <span style="color:var(--text2)">→</span>
+      <span class="badge badge-blue">@Test</span>
+      <span style="color:var(--text2)">→</span>
+      <span class="badge badge-yellow">@AfterEach</span>
+      <span style="color:var(--text2)">→ (al final):</span>
+      <span class="badge badge-purple">@AfterAll</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔁</span> @ParameterizedTest + @ValueSource</div>
+    <p style="font-size:14px; color:var(--text2); margin-bottom:10px;">Ejecuta el mismo test varias veces con distintos datos:</p>
+    <pre><span class="an">@ParameterizedTest</span>
+<span class="an">@ValueSource</span>(strings = {<span class="st">"racecar"</span>, <span class="st">"radar"</span>, <span class="st">"level"</span>})
+<span class="kw">void</span> <span class="fn">palindromasSonReconocidas</span>(String palabra) {
+    <span class="fn">assertTrue</span>(<span class="fn">esPalindroma</span>(palabra));
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🛑</span> Crear clase de test desde IntelliJ</div>
+    <ul class="list">
+      <li>Abre <code>Player.java</code> → menú <strong>Code → Generate → Test</strong></li>
+      <li>Testing Library: <strong>JUnit6</strong></li>
+      <li>Class name: <strong>PlayerTest</strong></li>
+      <li>Deja sin marcar los métodos (los escribes tú)</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ===== ASSERTS ===== -->
+<div class="section" id="asserts">
+
+  <div class="card">
+    <div class="card-title"><span class="icon">✅</span> ¿Qué son las aserciones?</div>
+    <p style="font-size:14px; color:var(--text2)">Instrucciones que comprueban automáticamente si un resultado es el esperado. Si se cumple la condición → test pasa. Si no → test falla. Son el <strong>corazón de cualquier prueba unitaria</strong>.</p>
+    <pre><span class="fn">assertEquals</span>(<span class="nm">5</span>, Calculadora.<span class="fn">sumar</span>(<span class="nm">2</span>, <span class="nm">3</span>));</pre>
+  </div>
+
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Método</th>
+          <th>Qué comprueba</th>
+          <th>Ejemplo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>assertEquals(e, o)</code></td><td>Igualdad de valor</td><td><code>assertEquals(5, r)</code></td></tr>
+        <tr><td><code>assertNotEquals(e, o)</code></td><td>Distinto valor</td><td><code>assertNotEquals(0, r)</code></td></tr>
+        <tr><td><code>assertTrue(c)</code></td><td>Condición verdadera</td><td><code>assertTrue(x &gt; 0)</code></td></tr>
+        <tr><td><code>assertFalse(c)</code></td><td>Condición falsa</td><td><code>assertFalse(x &lt; 0)</code></td></tr>
+        <tr><td><code>assertNull(o)</code></td><td>Es null</td><td><code>assertNull(obj)</code></td></tr>
+        <tr><td><code>assertNotNull(o)</code></td><td>No es null</td><td><code>assertNotNull(obj)</code></td></tr>
+        <tr><td><code>assertSame(e, o)</code></td><td>Mismo objeto (referencia)</td><td><code>assertSame(a, b)</code></td></tr>
+        <tr><td><code>assertNotSame(e, o)</code></td><td>Objetos distintos (referencia)</td><td><code>assertNotSame(a, b)</code></td></tr>
+        <tr><td><code>assertArrayEquals(e, o)</code></td><td>Arrays iguales</td><td><code>assertArrayEquals(a1, a2)</code></td></tr>
+        <tr><td><code>assertThrows(ex, l)</code></td><td>Se lanza excepción</td><td><code>assertThrows(IOException.class, () -&gt; f())</code></td></tr>
+        <tr><td><code>assertDoesNotThrow(l)</code></td><td>No se lanza excepción</td><td><code>assertDoesNotThrow(() -&gt; dividir(10,2))</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🔑</span> Truco para recordarlas</div>
+    <div class="grid2">
+      <div class="mini-card">
+        <h4>Valores</h4>
+        <p><code>assertEquals</code> / <code>assertNotEquals</code></p>
+        <p style="font-size:12px">Comparan <strong>contenido</strong> (.equals)</p>
+      </div>
+      <div class="mini-card">
+        <h4>Condiciones</h4>
+        <p><code>assertTrue</code> / <code>assertFalse</code></p>
+        <p style="font-size:12px">Pasa un booleano</p>
+      </div>
+      <div class="mini-card">
+        <h4>Nulidad</h4>
+        <p><code>assertNull</code> / <code>assertNotNull</code></p>
+        <p style="font-size:12px">¿El objeto es null?</p>
+      </div>
+      <div class="mini-card">
+        <h4>Identidad</h4>
+        <p><code>assertSame</code> / <code>assertNotSame</code></p>
+        <p style="font-size:12px">Misma <strong>referencia</strong> (==)</p>
+      </div>
+      <div class="mini-card">
+        <h4>Arrays</h4>
+        <p><code>assertArrayEquals</code></p>
+        <p style="font-size:12px">Arrays elemento a elemento</p>
+      </div>
+      <div class="mini-card">
+        <h4>Excepciones</h4>
+        <p><code>assertThrows</code> / <code>assertDoesNotThrow</code></p>
+        <p style="font-size:12px">Usa lambdas <code>() -&gt; ...</code></p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== CÓDIGO ===== -->
+<div class="section" id="codigo">
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🎮</span> Clase Player.java (a testear)</div>
+    <p style="font-size:13px; color:var(--text2); margin-bottom:10px;">Constructor recibe: <code>nombre</code>, <code>vida</code>, <code>ataque</code>. Métodos: <code>recibirDanyo(int)</code>, <code>curar(int)</code> + getters. La vida máxima es 100 y no puede ser negativa.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🧪</span> Tests sobre el constructor</div>
+    <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">constructorInicializaCamposCorrectamente</span>() {
+    <span class="kw">final</span> String nombre = <span class="st">"Steve"</span>;
+    <span class="kw">final</span> <span class="ty">int</span> vida = <span class="nm">10</span>;
+    <span class="kw">final</span> <span class="ty">int</span> ataque = <span class="nm">20</span>;
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(nombre, vida, ataque);
+    <span class="fn">assertEquals</span>(nombre, player.<span class="fn">getNombre</span>());
+    <span class="fn">assertEquals</span>(vida, player.<span class="fn">getVida</span>());
+    <span class="fn">assertEquals</span>(ataque, player.<span class="fn">getAtaque</span>());
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">constructorNoPermiteVidaNegativa</span>() {
+    <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+        () -> <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, -<span class="nm">10</span>, <span class="nm">10</span>));
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">constructorNoPermiteAtaqueNegativo</span>() {
+    <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+        () -> <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, -<span class="nm">10</span>));
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💊</span> Tests sobre curar()</div>
+    <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarSumaVida</span>() {
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">20</span>, <span class="nm">10</span>);
+    player.<span class="fn">curar</span>(<span class="nm">30</span>); <span class="cm">// vida = 20 + 30 = 50</span>
+    <span class="fn">assertEquals</span>(<span class="nm">50</span>, player.<span class="fn">getVida</span>());
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarNoSuperaMaximo</span>() {
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    player.<span class="fn">curar</span>(<span class="nm">50</span>); <span class="cm">// no puede superar 100</span>
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, player.<span class="fn">getVida</span>());
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarHastaMaximoExacto</span>() {
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">80</span>, <span class="nm">10</span>);
+    player.<span class="fn">curar</span>(<span class="nm">20</span>); <span class="cm">// exactamente al máximo</span>
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, player.<span class="fn">getVida</span>());
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarAUnMuertoNoFunciona</span>() {
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    player.<span class="fn">recibirDanyo</span>(<span class="nm">100</span>); <span class="cm">// muere (vida=0)</span>
+    player.<span class="fn">curar</span>(<span class="nm">100</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">0</span>, player.<span class="fn">getVida</span>());
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">⚔️</span> Tests sobre recibirDanyo()</div>
+    <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanyoReduceVida</span>() {
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    player.<span class="fn">recibirDanyo</span>(<span class="nm">20</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">80</span>, player.<span class="fn">getVida</span>());
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanyoCeroNoReduceVida</span>() {
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    player.<span class="fn">recibirDanyo</span>(<span class="nm">0</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, player.<span class="fn">getVida</span>());
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanioNuncaDejaVidaNegativa</span>() {
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    player.<span class="fn">recibirDanyo</span>(<span class="nm">1000</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">0</span>, player.<span class="fn">getVida</span>());
+    <span class="fn">assertTrue</span>(player.<span class="fn">getVida</span>() >= <span class="nm">0</span>);
+}
+
+<span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanioAcumuladoReduceVidaProg</span>() {
+    Player player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    player.<span class="fn">recibirDanyo</span>(<span class="nm">20</span>);
+    player.<span class="fn">recibirDanyo</span>(<span class="nm">10</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">70</span>, player.<span class="fn">getVida</span>());
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🗂️</span> Estructura completa de PlayerTest.java</div>
+    <pre><span class="kw">import</span> org.junit.jupiter.api.*;
+<span class="kw">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="kw">class</span> <span class="ty">PlayerTest</span> {
+
+    <span class="kw">private</span> Player player;
+
+    <span class="an">@BeforeEach</span>
+    <span class="kw">void</span> <span class="fn">setUp</span>() {
+        player = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">recibirDanyoReduceVida</span>() {
+        player.<span class="fn">recibirDanyo</span>(<span class="nm">20</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">80</span>, player.<span class="fn">getVida</span>());
+    }
+
+    <span class="an">@AfterAll</span>
+    <span class="kw">static void</span> <span class="fn">tearDown</span>() {
+        System.out.<span class="fn">println</span>(<span class="st">"Tests finalizados"</span>);
+    }
+}</pre>
+  </div>
+
+</div>
+
+<!-- ===== FLASHCARDS ===== -->
+<div class="section" id="flashcards">
+  <p class="flash-hint">Toca la tarjeta para ver la respuesta</p>
+  <div class="progress-wrap"><div class="progress-fill" id="flash-progress" style="width:0%"></div></div>
+
+  <div class="flash-card" id="flash-display" onclick="flipCard()">
+    <div class="flash-front" id="flash-front">-</div>
+    <div class="flash-back" id="flash-back">-</div>
+  </div>
+
+  <div class="flash-nav">
+    <button class="btn btn-outline btn-sm" onclick="prevCard()">← Anterior</button>
+    <span class="flash-counter" id="flash-counter">1 / 20</span>
+    <button class="btn btn-sm" onclick="nextCard()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="section" id="quiz">
+  <div class="score-bar">
+    <div class="score-item"><div class="score-num" id="score-correct" style="color:var(--green)">0</div><div class="score-label">Correctas</div></div>
+    <div class="score-item"><div class="score-num" id="score-wrong" style="color:var(--red)">0</div><div class="score-label">Errores</div></div>
+    <div class="score-item"><div class="score-num" id="score-left" style="color:var(--text2)">20</div><div class="score-label">Restantes</div></div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
+  <div id="quiz-container"></div>
+  <div style="text-align:center; margin-top:8px;">
+    <button class="btn" onclick="resetQuiz()">🔄 Reiniciar test</button>
+  </div>
+</div>
+
+<script>
+// ===== NAV =====
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===== FLASHCARDS =====
+const flashcards = [
+  { q: "¿Qué es JUnit?", a: "Framework de testing para Java. Permite escribir pruebas unitarias, ejecutarlas automáticamente y saber cuáles pasan y cuáles fallan." },
+  { q: "¿Qué versión de Java requiere JUnit 6?", a: "Java 17 o superior" },
+  { q: "¿Qué hace @Test?", a: "Marca un método como prueba unitaria para que JUnit lo ejecute." },
+  { q: "¿Qué hace @BeforeEach?", a: "Se ejecuta ANTES de cada test. Se usa para inicializar datos/objetos." },
+  { q: "¿Qué hace @AfterEach?", a: "Se ejecuta DESPUÉS de cada test. Se usa para limpiar recursos." },
+  { q: "¿Qué hace @BeforeAll?", a: "Se ejecuta UNA VEZ antes de todos los tests. Debe ser static." },
+  { q: "¿Qué hace @AfterAll?", a: "Se ejecuta UNA VEZ después de todos los tests. Debe ser static." },
+  { q: "¿Qué hace @Disabled?", a: "Desactiva un test temporalmente (no se ejecuta)." },
+  { q: "¿Dónde van los ficheros de test en un proyecto Gradle?", a: "En src/test/java/" },
+  { q: "Nombre de la clase test de 'Calculadora.java'", a: "CalculadoraTest.java (mismo nombre + Test al final)" },
+  { q: "¿Qué devuelve un método de test?", a: "void — los métodos de test no devuelven nada." },
+  { q: "¿Qué hace assertEquals(5, r)?", a: "Comprueba que r es igual a 5 (en valor). Si no, el test falla." },
+  { q: "Diferencia entre assertSame y assertEquals", a: "assertSame comprueba que son el MISMO objeto (==, misma referencia). assertEquals comprueba que el VALOR es igual (.equals)." },
+  { q: "¿Cómo se testea que se lanza una excepción?", a: "assertThrows(MiExcepcion.class, () -> metodoQueLanzaExcepcion());" },
+  { q: "¿Cómo ejecutar todos los tests con Gradle?", a: "./gradlew test" },
+  { q: "Un test vacío ¿pasa o falla?", a: "PASA (resultado OK). Por eso si no está implementado se recomienda poner: fail(\"No yet implemented\");" },
+  { q: "¿Qué hace @ParameterizedTest?", a: "Permite ejecutar el mismo test varias veces con distintos valores de entrada." },
+  { q: "¿Qué hace assertThrows?", a: "Comprueba que al ejecutar el código (lambda) se lanza la excepción indicada." },
+  { q: "¿Qué indica el color verde en IntelliJ al ejecutar tests?", a: "Todo correcto — todos los tests pasan." },
+  { q: "¿Para qué sirven las aserciones (asserts)?", a: "Son instrucciones que comprueban automáticamente si un resultado es el esperado. Son el corazón de cualquier prueba unitaria." },
+];
+
+let flashIndex = 0;
+let flipped = false;
+
+function renderFlash() {
+  const c = flashcards[flashIndex];
+  const el = document.getElementById('flash-display');
+  document.getElementById('flash-front').textContent = c.q;
+  document.getElementById('flash-back').textContent = c.a;
+  el.classList.remove('flipped');
+  flipped = false;
+  document.getElementById('flash-counter').textContent = `${flashIndex+1} / ${flashcards.length}`;
+  document.getElementById('flash-progress').style.width = `${((flashIndex+1)/flashcards.length)*100}%`;
+}
+function flipCard() {
+  const el = document.getElementById('flash-display');
+  el.classList.toggle('flipped');
+  flipped = !flipped;
+}
+function nextCard() {
+  flashIndex = (flashIndex + 1) % flashcards.length;
+  renderFlash();
+}
+function prevCard() {
+  flashIndex = (flashIndex - 1 + flashcards.length) % flashcards.length;
+  renderFlash();
+}
+renderFlash();
+
+// ===== QUIZ =====
+const questions = [
+  { q: "¿Qué anotación marca un método como prueba en JUnit?", opts: ["@Test","@Run","@Assert","@Execute"], correct: 0, exp: "@Test es la anotación principal de JUnit para marcar métodos de prueba." },
+  { q: "¿Qué anotación se ejecuta ANTES de CADA test?", opts: ["@BeforeAll","@BeforeEach","@Before","@Setup"], correct: 1, exp: "@BeforeEach se ejecuta antes de cada test individual. @BeforeAll solo se ejecuta una vez." },
+  { q: "¿Cuál es la convención de nombres para la clase de test de 'Persona.java'?", opts: ["TestPersona.java","PersonaTest.java","Persona_Test.java","PersonaTesting.java"], correct: 1, exp: "La convención es añadir 'Test' al final: PersonaTest.java" },
+  { q: "¿Qué retornan los métodos de test en JUnit?", opts: ["boolean","int","String","void"], correct: 3, exp: "Los métodos de test siempre devuelven void, el resultado lo indica el assert." },
+  { q: "¿Qué hace un método de test vacío (sin asserts)?", opts: ["Falla automáticamente","Pasa (resultado OK)","Lanza excepción","No compila"], correct: 1, exp: "Un test vacío pasa automáticamente. Para evitarlo usa fail(\"No yet implemented\");" },
+  { q: "¿Qué assert usarías para comprobar que dos objetos son el MISMO objeto (misma referencia)?", opts: ["assertEquals","assertSame","assertReference","assertTrue"], correct: 1, exp: "assertSame comprueba identidad (==). assertEquals comprueba igualdad de valor (.equals)." },
+  { q: "¿Cómo se ejecutan todos los tests con Gradle?", opts: ["gradle run","./gradlew test","./gradlew run","gradle junit"], correct: 1, exp: "./gradlew test ejecuta todos los tests del proyecto." },
+  { q: "La anotación @BeforeAll debe ser en un método...", opts: ["public","private","static","final"], correct: 2, exp: "@BeforeAll (y @AfterAll) deben ser métodos estáticos porque se ejecutan una vez para toda la clase." },
+  { q: "¿Qué assert comprueba que se lanza una excepción?", opts: ["assertException","assertThrows","assertError","assertFails"], correct: 1, exp: "assertThrows(ExcepcionClase.class, () -> codigoQueLanzaExcepcion());" },
+  { q: "¿Dónde se colocan las clases de test en un proyecto Gradle?", opts: ["src/main/java/","src/test/java/","test/","src/tests/"], correct: 1, exp: "Las clases de test van en src/test/java/ para separarlas del código de producción." },
+  { q: "¿Qué anotación desactiva temporalmente un test?", opts: ["@Skip","@Ignore","@Disabled","@Off"], correct: 2, exp: "@Disabled desactiva el test. Se puede añadir un mensaje: @Disabled(\"Pendiente de implementar\")" },
+  { q: "¿Cuál es la versión mínima de Java para JUnit 6?", opts: ["Java 11","Java 8","Java 17","Java 21"], correct: 2, exp: "JUnit 6 requiere Java 17 o superior." },
+  { q: "¿Qué hace @ParameterizedTest?", opts: ["Ejecuta tests en paralelo","Ejecuta el mismo test con distintos datos","Parametriza la clase de test","Genera tests automáticamente"], correct: 1, exp: "@ParameterizedTest junto con @ValueSource permite ejecutar el mismo test con distintos valores." },
+  { q: "¿Qué indica el color ROJO en IntelliJ al ejecutar tests?", opts: ["Todos correctos","Hay al menos un problema","Tests no ejecutados","Error de compilación"], correct: 1, exp: "Rojo = hay al menos un test que ha fallado." },
+  { q: "¿Qué anotación da un nombre legible al test en el informe?", opts: ["@Name","@Label","@DisplayName","@Title"], correct: 2, exp: "@DisplayName(\"Suma con números positivos\") muestra ese nombre en el informe de resultados." },
+  { q: "¿Qué comprueba assertArrayEquals?", opts: ["Que dos arrays son el mismo objeto","Que dos arrays tienen los mismos elementos","Que el array no está vacío","Que el array es null"], correct: 1, exp: "assertArrayEquals compara arrays elemento a elemento." },
+  { q: "¿Qué hace assertDoesNotThrow?", opts: ["Comprueba que se lanza una excepción","Comprueba que NO se lanza ninguna excepción","Desactiva los throws","Ignora las excepciones"], correct: 1, exp: "assertDoesNotThrow(() -> metodo()) comprueba que el método NO lanza excepciones." },
+  { q: "¿Qué archivo editar para actualizar la versión de JUnit en Gradle?", opts: ["pom.xml","settings.gradle","build.gradle.kts","junit.properties"], correct: 2, exp: "Se edita build.gradle.kts y se actualiza la versión de junit-bom." },
+  { q: "¿Qué anotación se ejecuta UNA SOLA VEZ después de todos los tests?", opts: ["@AfterEach","@After","@AfterAll","@Cleanup"], correct: 2, exp: "@AfterAll se ejecuta una sola vez al terminar todos los tests de la clase. Debe ser static." },
+  { q: "El test curarNoSuperaMaximo() crea Player(Steve,100,10), llama curar(50). ¿Qué resultado esperamos?", opts: ["150","50","100","0"], correct: 2, exp: "La vida no puede superar el máximo de 100, aunque se cure con 50. assertEquals(100, player.getVida())" },
+];
+
+let qScores = { correct: 0, wrong: 0 };
+let answered = new Set();
+
+function resetQuiz() {
+  qScores = { correct: 0, wrong: 0 };
+  answered = new Set();
+  document.getElementById('score-correct').textContent = 0;
+  document.getElementById('score-wrong').textContent = 0;
+  document.getElementById('score-left').textContent = questions.length;
+  document.getElementById('quiz-progress').style.width = '0%';
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-card';
+    div.id = `q${qi}`;
+    const letters = ['A','B','C','D'];
+    div.innerHTML = `
+      <div class="quiz-num">Pregunta ${qi+1} de ${questions.length}</div>
+      <div class="quiz-q">${q.q}</div>
+      ${q.opts.map((o,oi) => `
+        <div class="option" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">
+          <div class="opt-letter">${letters[oi]}</div>
+          <div class="opt-text">${o}</div>
+        </div>`).join('')}
+      <div class="explanation" id="exp${qi}">${q.exp}</div>
+    `;
+    container.appendChild(div);
+    if (answered.has(qi)) restoreAnswerState(qi);
+  });
+}
+
+function answer(qi, oi) {
+  if (answered.has(qi)) return;
+  answered.add(qi);
+  const q = questions[qi];
+  const correct = q.correct === oi;
+  if (correct) {
+    qScores.correct++;
+    document.getElementById('score-correct').textContent = qScores.correct;
+  } else {
+    qScores.wrong++;
+    document.getElementById('score-wrong').textContent = qScores.wrong;
+    document.getElementById(`q${qi}o${q.correct}`).classList.add('correct');
+  }
+  document.getElementById(`q${qi}o${oi}`).classList.add(correct ? 'correct' : 'wrong');
+  document.getElementById(`exp${qi}`).classList.add('show');
+  const left = questions.length - answered.size;
+  document.getElementById('score-left').textContent = left;
+  document.getElementById('quiz-progress').style.width = `${(answered.size/questions.length)*100}%`;
+  // disable remaining options
+  for (let i = 0; i < q.opts.length; i++) {
+    document.getElementById(`q${qi}o${i}`).style.cursor = 'default';
+  }
+}
+
+function restoreAnswerState(qi) { /* already answered state */ }
+
+renderQuiz();
+</script>
+</body>
+</html>
