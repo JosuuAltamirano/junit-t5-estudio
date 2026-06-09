@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T5 — Práctica JUnit | Examen</title>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #1a1d27; --bg3: #242736; --bg4: #2d3150;
+    --accent: #4f9cf9; --accent2: #7c6af7; --accent3: #f472b6;
+    --green: #22c55e; --red: #ef4444; --yellow: #f59e0b; --orange: #fb923c;
+    --text: #e2e8f0; --text2: #94a3b8; --code-bg: #1e2235; --border: #2d3248;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.6; }
+
+  nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .nav-inner { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-btn { background: none; border: none; color: var(--text2); padding: 14px 16px; cursor: pointer; font-size: 13px; white-space: nowrap; border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .section { display: none; padding: 16px; max-width: 820px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .page-header { background: linear-gradient(135deg, #1a1d27, #0f1117); border-bottom: 1px solid var(--border); padding: 18px 16px; text-align: center; }
+  .page-header h1 { font-size: 20px; font-weight: 800; background: linear-gradient(90deg, var(--orange), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .page-header p { color: var(--text2); font-size: 13px; margin-top: 3px; }
+  .header-links { margin-top: 10px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .header-links a { color: var(--accent); font-size: 13px; text-decoration: none; border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px; }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card-title { font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+  code { background: var(--code-bg); color: #7dd3fc; padding: 1px 6px; border-radius: 4px; font-size: 13px; font-family: 'Fira Code', monospace; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.8; margin: 10px 0; }
+  .kw { color: #c792ea; } .fn { color: #82aaff; } .st { color: #c3e88d; } .nm { color: #f78c6c; } .cm { color: #546e7a; font-style: italic; } .an { color: #ffcb6b; } .ty { color: #80cbc4; } .op { color: #89ddff; }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .b-blue { background: rgba(79,156,249,.15); color: var(--accent); }
+  .b-green { background: rgba(34,197,94,.15); color: var(--green); }
+  .b-red { background: rgba(239,68,68,.15); color: var(--red); }
+  .b-yellow { background: rgba(245,158,11,.15); color: var(--yellow); }
+  .b-orange { background: rgba(251,146,60,.15); color: var(--orange); }
+  .b-purple { background: rgba(124,106,247,.15); color: var(--accent2); }
+  .b-pink { background: rgba(244,114,182,.15); color: var(--accent3); }
+
+  /* CASO CARDS */
+  .caso-grid { display: grid; gap: 10px; }
+  .caso { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .caso-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; background: var(--bg3); }
+  .caso-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+  .caso-label { font-weight: 600; font-size: 15px; }
+  .caso-when { font-size: 12px; color: var(--text2); margin-left: auto; white-space: nowrap; }
+  .caso-body { display: none; padding: 14px; border-top: 1px solid var(--border); background: var(--bg2); font-size: 14px; }
+  .caso-body.open { display: block; }
+  .caso-body p { color: var(--text2); margin-bottom: 8px; }
+  .caso-body strong { color: var(--text); }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; cursor: pointer; user-select: none; }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 2px; transition: all 0.15s; }
+  .checklist li.done .check-box { background: var(--green); border-color: var(--green); }
+  .checklist li.done .check-text { text-decoration: line-through; color: var(--text2); }
+  .check-text { flex: 1; }
+
+  /* EJERCICIO INTERACTIVO */
+  .ej-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+  .ej-header { padding: 16px 18px; background: var(--bg3); }
+  .ej-num { font-size: 12px; color: var(--accent2); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .ej-title { font-size: 16px; font-weight: 700; }
+  .ej-desc { font-size: 14px; color: var(--text2); margin-top: 6px; }
+  .ej-body { padding: 16px 18px; }
+  .ej-question { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--yellow); }
+
+  .test-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+  .test-item-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; }
+  .test-item-head:hover { background: rgba(255,255,255,.02); }
+  .test-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .test-name { font-size: 14px; font-family: monospace; flex: 1; }
+  .test-tag { font-size: 11px; }
+  .test-reveal { padding: 0 14px 14px; display: none; }
+  .test-reveal.open { display: block; }
+
+  /* SIMULACRO */
+  .sim-spec { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; font-size: 14px; }
+  .sim-spec h4 { color: var(--yellow); margin-bottom: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .sim-spec ul { padding-left: 18px; }
+  .sim-spec li { color: var(--text2); margin-bottom: 4px; }
+  .sim-spec li strong { color: var(--text); }
+
+  .reveal-btn { background: var(--bg3); border: 1px dashed var(--border); border-radius: 8px; width: 100%; padding: 12px; text-align: center; cursor: pointer; color: var(--text2); font-size: 14px; margin: 10px 0; transition: all .2s; }
+  .reveal-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,156,249,.05); }
+  .revealed { display: none; }
+  .revealed.open { display: block; }
+
+  .btn { background: var(--accent2); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .btn:hover { opacity: .85; }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  .tip { background: rgba(79,156,249,.07); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 12px 14px; font-size: 14px; color: var(--text2); margin: 12px 0; }
+  .tip strong { color: var(--text); }
+  .warn { background: rgba(245,158,11,.07); border-left: 3px solid var(--yellow); border-radius: 0 8px 8px 0; padding: 12px 14px; font-size: 14px; color: var(--text2); margin: 12px 0; }
+  .warn strong { color: var(--yellow); }
+
+  .step-flow { display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; gap: 14px; }
+  .step-line { display: flex; flex-direction: column; align-items: center; }
+  .step-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .step-connector { width: 2px; flex: 1; min-height: 20px; background: var(--border); }
+  .step-content { padding-bottom: 20px; flex: 1; }
+  .step-content h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; padding-top: 4px; }
+  .step-content p { font-size: 14px; color: var(--text2); }
+
+  .rule-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rule-table th { background: var(--bg3); color: var(--accent2); text-align: left; padding: 9px 12px; font-size: 13px; }
+  .rule-table td { padding: 9px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+  .rule-table tr:hover td { background: rgba(255,255,255,.02); }
+
+  .progress-wrap { background: var(--border); border-radius: 99px; height: 5px; margin-bottom: 14px; }
+  .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--orange), var(--accent3)); transition: width .3s; }
+
+  textarea { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Fira Code', monospace; font-size: 13px; padding: 12px; width: 100%; resize: vertical; line-height: 1.7; }
+  textarea:focus { outline: none; border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>T5 — Práctica Aplicada JUnit</h1>
+  <p>Cómo diseñar casos de prueba + ejercicios + simulacro de examen</p>
+  <div class="header-links">
+    <a href="index.html">📚 Ver guía de teoría</a>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showSection('metodo')">🧠 Metodología</button>
+    <button class="nav-btn" onclick="showSection('ejercicios')">🔨 Ejercicios</button>
+    <button class="nav-btn" onclick="showSection('simulacro')">🎯 Simulacro</button>
+    <button class="nav-btn" onclick="showSection('plantilla')">📋 Plantilla</button>
+  </div>
+</nav>
+
+<!-- ===== METODOLOGÍA ===== -->
+<div class="section active" id="metodo">
+
+  <div class="card">
+    <div class="card-title">🧠 El proceso: de reglas a tests</div>
+    <div class="step-flow">
+      <div class="step">
+        <div class="step-line"><div class="step-circle" style="background:rgba(79,156,249,.2);color:var(--accent)">1</div><div class="step-connector"></div></div>
+        <div class="step-content">
+          <h4 style="color:var(--accent)">Leer la especificación del método</h4>
+          <p>¿Qué hace? ¿Qué restricciones tiene? ¿Qué lanza si algo falla?</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line"><div class="step-circle" style="background:rgba(124,106,247,.2);color:var(--accent2)">2</div><div class="step-connector"></div></div>
+        <div class="step-content">
+          <h4 style="color:var(--accent2)">Identificar los casos de prueba</h4>
+          <p>Usar la tabla de abajo: ¿cuáles aplican a este método?</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line"><div class="step-circle" style="background:rgba(244,114,182,.2);color:var(--accent3)">3</div><div class="step-connector"></div></div>
+        <div class="step-content">
+          <h4 style="color:var(--accent3)">Nombrar los tests con patrón</h4>
+          <p><code>nombreMetodo + Situación</code> — describe qué se prueba y en qué condición.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line"><div class="step-circle" style="background:rgba(34,197,94,.2);color:var(--green)">4</div></div>
+        <div class="step-content">
+          <h4 style="color:var(--green)">Escribir el test (Arrange → Act → Assert)</h4>
+          <p>Crear objeto → ejecutar método → comprobar resultado.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Los 9 tipos de caso de prueba</div>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:14px">Para cada método con restricciones, pregúntate si aplica cada uno de estos:</p>
+    <div class="caso-grid">
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(34,197,94,.15);color:var(--green)">1</div>
+          <div>
+            <div class="caso-label">Caso normal / válido</div>
+            <div style="font-size:12px;color:var(--text2)">El más importante — siempre aplica</div>
+          </div>
+          <span class="caso-when b-green badge">Siempre</span>
+        </div>
+        <div class="caso-body">
+          <p>Comprueba que el método <strong>funciona correctamente con un valor típico válido</strong>. Es el test más básico.</p>
+          <p><strong>Ejemplo Player:</strong> <code>curarSumaVida()</code> — player(Steve,20,10) → curar(30) → vida=50</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarSumaVida</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">20</span>, <span class="nm">10</span>);
+    p.<span class="fn">curar</span>(<span class="nm">30</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">50</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(79,156,249,.15);color:var(--accent)">2</div>
+          <div>
+            <div class="caso-label">Valor límite inferior (exactamente el mínimo)</div>
+            <div style="font-size:12px;color:var(--text2)">¿Funciona en el borde mínimo?</div>
+          </div>
+          <span class="caso-when b-blue badge">Habitual</span>
+        </div>
+        <div class="caso-body">
+          <p>Prueba el <strong>valor mínimo válido exacto</strong>. Los bugs suelen estar en los bordes.</p>
+          <p><strong>Ejemplo:</strong> cantidad=0 en recibirDanyo — no debe reducir vida</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanyoCeroNoReduceVida</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">0</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(79,156,249,.15);color:var(--accent)">3</div>
+          <div>
+            <div class="caso-label">Valor límite superior (exactamente el máximo)</div>
+            <div style="font-size:12px;color:var(--text2)">¿Funciona en el borde máximo?</div>
+          </div>
+          <span class="caso-when b-blue badge">Habitual</span>
+        </div>
+        <div class="caso-body">
+          <p>Prueba que al llegar <strong>exactamente al máximo</strong> el resultado es correcto.</p>
+          <p><strong>Ejemplo:</strong> curar hasta 100 exacto — Player(Steve,80,10) → curar(20) → vida=100</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarHastaMaximoExacto</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">80</span>, <span class="nm">10</span>);
+    p.<span class="fn">curar</span>(<span class="nm">20</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(251,146,60,.15);color:var(--orange)">4</div>
+          <div>
+            <div class="caso-label">Superar el máximo → se limita</div>
+            <div style="font-size:12px;color:var(--text2)">¿Se satura en el tope o lo supera?</div>
+          </div>
+          <span class="caso-when b-orange badge">Muy común</span>
+        </div>
+        <div class="caso-body">
+          <p>Cuando el método <strong>no permite superar un límite superior</strong> y debe quedarse en el máximo en lugar de lanzar excepción.</p>
+          <p><strong>Ejemplo:</strong> curar(50) con vida=100 → sigue en 100</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarNoSuperaMaximo</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">curar</span>(<span class="nm">50</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(251,146,60,.15);color:var(--orange)">5</div>
+          <div>
+            <div class="caso-label">Superar por debajo del mínimo → se limita a 0</div>
+            <div style="font-size:12px;color:var(--text2)">¿La vida puede ser negativa?</div>
+          </div>
+          <span class="caso-when b-orange badge">Muy común</span>
+        </div>
+        <div class="caso-body">
+          <p>Cuando recibir daño masivo <strong>no debe dejar la vida en negativo</strong> sino en 0.</p>
+          <p><strong>Ejemplo:</strong> recibirDanyo(1000) con vida=100 → vida queda en 0</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanioNuncaDejaVidaNegativa</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">1000</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">0</span>, p.<span class="fn">getVida</span>());
+    <span class="fn">assertTrue</span>(p.<span class="fn">getVida</span>() >= <span class="nm">0</span>);
+}</pre>
+        </div>
+      </div>
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(239,68,68,.15);color:var(--red)">6</div>
+          <div>
+            <div class="caso-label">Valor inválido → lanza excepción</div>
+            <div style="font-size:12px;color:var(--text2)">¿Se valida correctamente?</div>
+          </div>
+          <span class="caso-when b-red badge">Importante</span>
+        </div>
+        <div class="caso-body">
+          <p>Cuando pasar un valor <strong>fuera del rango válido</strong> (ej: negativo en constructor) debe lanzar excepción.</p>
+          <p><strong>Ejemplo:</strong> new Player("Steve", -10, 10) → IllegalArgumentException</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">constructorNoPermiteVidaNegativa</span>() {
+    <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+        () -> <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, -<span class="nm">10</span>, <span class="nm">10</span>));
+}</pre>
+        </div>
+      </div>
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(124,106,247,.15);color:var(--accent2)">7</div>
+          <div>
+            <div class="caso-label">Estado especial del objeto (muerto, vacío…)</div>
+            <div style="font-size:12px;color:var(--text2)">¿El estado actual importa?</div>
+          </div>
+          <span class="caso-when b-purple badge">Habitual</span>
+        </div>
+        <div class="caso-body">
+          <p>Cuando el <strong>estado actual del objeto</strong> cambia el comportamiento del método.</p>
+          <p><strong>Ejemplo:</strong> curar a un player muerto (vida=0) no funciona</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarAUnMuertoNoFunciona</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">100</span>); <span class="cm">// mata al player</span>
+    p.<span class="fn">curar</span>(<span class="nm">100</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">0</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(245,158,11,.15);color:var(--yellow)">8</div>
+          <div>
+            <div class="caso-label">Llamadas acumuladas / sucesivas</div>
+            <div style="font-size:12px;color:var(--text2)">¿Se mantiene el estado entre llamadas?</div>
+          </div>
+          <span class="caso-when b-yellow badge">A veces</span>
+        </div>
+        <div class="caso-body">
+          <p>Verifica que el <strong>estado se acumula correctamente</strong> en múltiples llamadas.</p>
+          <p><strong>Ejemplo:</strong> recibirDanyo(20) + recibirDanyo(10) → vida = 70</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanioAcumuladoReduceVidaProg</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">20</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">10</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">70</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="caso">
+        <div class="caso-head" onclick="toggleCaso(this)">
+          <div class="caso-num" style="background:rgba(244,114,182,.15);color:var(--accent3)">9</div>
+          <div>
+            <div class="caso-label">Constructor inicializa correctamente</div>
+            <div style="font-size:12px;color:var(--text2)">¿Los atributos quedan bien asignados?</div>
+          </div>
+          <span class="caso-when b-pink badge">Constructor</span>
+        </div>
+        <div class="caso-body">
+          <p>Para el constructor, verifica que <strong>todos los atributos se asignan correctamente</strong> con valores válidos.</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">constructorInicializaCamposCorrectamente</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">10</span>, <span class="nm">20</span>);
+    <span class="fn">assertEquals</span>(<span class="st">"Steve"</span>, p.<span class="fn">getNombre</span>());
+    <span class="fn">assertEquals</span>(<span class="nm">10</span>, p.<span class="fn">getVida</span>());
+    <span class="fn">assertEquals</span>(<span class="nm">20</span>, p.<span class="fn">getAtaque</span>());
+}</pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗺️ Mapa rápido: ¿qué caso aplica a Player?</div>
+    <table class="rule-table">
+      <thead><tr><th>Método</th><th>Casos que aplican</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>new Player(...)</code></td>
+          <td>
+            <span class="badge b-pink">9 constructor</span>
+            <span class="badge b-red">6 excepción vida negativa</span>
+            <span class="badge b-red">6 excepción ataque negativo</span>
+          </td>
+        </tr>
+        <tr>
+          <td><code>curar(cantidad)</code></td>
+          <td>
+            <span class="badge b-green">1 normal</span>
+            <span class="badge b-blue">3 límite superior exacto</span>
+            <span class="badge b-orange">4 supera máximo → 100</span>
+            <span class="badge b-purple">7 muerto no se cura</span>
+          </td>
+        </tr>
+        <tr>
+          <td><code>recibirDanyo(cantidad)</code></td>
+          <td>
+            <span class="badge b-green">1 normal</span>
+            <span class="badge b-blue">2 límite inferior = 0</span>
+            <span class="badge b-orange">5 daño masivo → 0</span>
+            <span class="badge b-yellow">8 acumulado</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔑 Patrón Arrange → Act → Assert</div>
+    <div class="tip"><strong>AAA es la estructura de cualquier test:</strong><br>
+      <strong>Arrange</strong> — Crear el objeto con el estado inicial<br>
+      <strong>Act</strong> — Llamar al método que quieres probar<br>
+      <strong>Assert</strong> — Comprobar el resultado esperado
+    </div>
+    <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarSumaVida</span>() {
+    <span class="cm">// Arrange</span>
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">20</span>, <span class="nm">10</span>);
+    <span class="cm">// Act</span>
+    p.<span class="fn">curar</span>(<span class="nm">30</span>);
+    <span class="cm">// Assert</span>
+    <span class="fn">assertEquals</span>(<span class="nm">50</span>, p.<span class="fn">getVida</span>());
+}</pre>
+  </div>
+
+</div>
+
+<!-- ===== EJERCICIOS ===== -->
+<div class="section" id="ejercicios">
+
+  <!-- EJERCICIO 1: curar() -->
+  <div class="ej-card">
+    <div class="ej-header">
+      <div class="ej-num">Ejercicio 1 — método curar(int cantidad)</div>
+      <div class="ej-title">¿Qué tests hay que escribir?</div>
+      <div class="ej-desc">
+        Reglas de <code>curar()</code>: suma <code>cantidad</code> a la vida. La vida <strong>no puede superar 100</strong>. Si el player está <strong>muerto (vida=0) no se puede curar</strong>.
+      </div>
+    </div>
+    <div class="ej-body">
+      <div class="ej-question">Toca cada test para ver por qué existe y cómo escribirlo:</div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--green)"></div>
+          <div class="test-name">curarSumaVida()</div>
+          <span class="badge b-green test-tag">Caso 1 — Normal</span>
+        </div>
+        <div class="test-reveal">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:10px">El test más básico: si el player tiene 20 de vida y cura 30, debe tener 50.</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarSumaVida</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">20</span>, <span class="nm">10</span>);
+    p.<span class="fn">curar</span>(<span class="nm">30</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">50</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--accent)"></div>
+          <div class="test-name">curarHastaMaximoExacto()</div>
+          <span class="badge b-blue test-tag">Caso 3 — Límite superior exacto</span>
+        </div>
+        <div class="test-reveal">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:10px">Si el player tiene 80 de vida y cura exactamente 20, debe llegar a 100 (el máximo exacto).</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarHastaMaximoExacto</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">80</span>, <span class="nm">10</span>);
+    p.<span class="fn">curar</span>(<span class="nm">20</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--orange)"></div>
+          <div class="test-name">curarNoSuperaMaximo()</div>
+          <span class="badge b-orange test-tag">Caso 4 — Supera máximo → se limita</span>
+        </div>
+        <div class="test-reveal">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:10px">Si el player ya tiene 100 de vida e intenta curar 50 más, debe quedarse en 100 (no 150).</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarNoSuperaMaximo</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">curar</span>(<span class="nm">50</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--accent2)"></div>
+          <div class="test-name">curarAUnMuertoNoFunciona()</div>
+          <span class="badge b-purple test-tag">Caso 7 — Estado especial</span>
+        </div>
+        <div class="test-reveal">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:10px">Primero mata al player (recibirDanyo = toda su vida), luego intenta curar. Debe seguir en 0.</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">curarAUnMuertoNoFunciona</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">100</span>); <span class="cm">// ahora vida = 0</span>
+    p.<span class="fn">curar</span>(<span class="nm">100</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">0</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EJERCICIO 2: recibirDanyo() -->
+  <div class="ej-card">
+    <div class="ej-header">
+      <div class="ej-num">Ejercicio 2 — método recibirDanyo(int cantidad)</div>
+      <div class="ej-title">¿Qué tests hay que escribir?</div>
+      <div class="ej-desc">
+        Reglas de <code>recibirDanyo()</code>: resta <code>cantidad</code> a la vida. La vida <strong>nunca puede ser negativa</strong> (mínimo 0). Si el daño es 0 no pasa nada.
+      </div>
+    </div>
+    <div class="ej-body">
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--green)"></div>
+          <div class="test-name">recibirDanyoReduceVida()</div>
+          <span class="badge b-green test-tag">Caso 1 — Normal</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanyoReduceVida</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">20</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">80</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--accent)"></div>
+          <div class="test-name">recibirDanyoCeroNoReduceVida()</div>
+          <span class="badge b-blue test-tag">Caso 2 — Límite inferior (0)</span>
+        </div>
+        <div class="test-reveal">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:10px">Daño = 0 es el valor mínimo. No debe reducir la vida.</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanyoCeroNoReduceVida</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">0</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">100</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--orange)"></div>
+          <div class="test-name">recibirDanioNuncaDejaVidaNegativa()</div>
+          <span class="badge b-orange test-tag">Caso 5 — Supera mínimo → queda en 0</span>
+        </div>
+        <div class="test-reveal">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:10px">Daño mayor que la vida actual → vida queda en 0, nunca negativa.</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanioNuncaDejaVidaNegativa</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">1000</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">0</span>, p.<span class="fn">getVida</span>());
+    <span class="fn">assertTrue</span>(p.<span class="fn">getVida</span>() >= <span class="nm">0</span>);
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--yellow)"></div>
+          <div class="test-name">recibirDanioAcumuladoReduceVidaProgresivamente()</div>
+          <span class="badge b-yellow test-tag">Caso 8 — Acumulado</span>
+        </div>
+        <div class="test-reveal">
+          <p style="font-size:14px;color:var(--text2);margin-bottom:10px">Dos daños sucesivos: 100 - 20 - 10 = 70.</p>
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">recibirDanioAcumuladoReduceVidaProg</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, <span class="nm">10</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">20</span>);
+    p.<span class="fn">recibirDanyo</span>(<span class="nm">10</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">70</span>, p.<span class="fn">getVida</span>());
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EJERCICIO 3: constructor -->
+  <div class="ej-card">
+    <div class="ej-header">
+      <div class="ej-num">Ejercicio 3 — Constructor Player(nombre, vida, ataque)</div>
+      <div class="ej-title">¿Qué tests hay que escribir?</div>
+      <div class="ej-desc">
+        El constructor recibe <code>nombre</code> (String), <code>vida</code> (int ≥ 0) y <code>ataque</code> (int ≥ 0). Si <code>vida</code> o <code>ataque</code> son negativos → <code>IllegalArgumentException</code>.
+      </div>
+    </div>
+    <div class="ej-body">
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--accent3)"></div>
+          <div class="test-name">constructorInicializaCamposCorrectamente()</div>
+          <span class="badge b-pink test-tag">Caso 9 — Constructor normal</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">constructorInicializaCamposCorrectamente</span>() {
+    Player p = <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">10</span>, <span class="nm">20</span>);
+    <span class="fn">assertEquals</span>(<span class="st">"Steve"</span>, p.<span class="fn">getNombre</span>());
+    <span class="fn">assertEquals</span>(<span class="nm">10</span>, p.<span class="fn">getVida</span>());
+    <span class="fn">assertEquals</span>(<span class="nm">20</span>, p.<span class="fn">getAtaque</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--red)"></div>
+          <div class="test-name">constructorNoPermiteVidaNegativa()</div>
+          <span class="badge b-red test-tag">Caso 6 — Inválido → excepción</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">constructorNoPermiteVidaNegativa</span>() {
+    <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+        () -> <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, -<span class="nm">10</span>, <span class="nm">10</span>));
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--red)"></div>
+          <div class="test-name">constructorNoPermiteAtaqueNegativo()</div>
+          <span class="badge b-red test-tag">Caso 6 — Inválido → excepción</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">constructorNoPermiteAtaqueNegativo</span>() {
+    <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+        () -> <span class="kw">new</span> <span class="fn">Player</span>(<span class="st">"Steve"</span>, <span class="nm">100</span>, -<span class="nm">10</span>));
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EJERCICIO 4: nueva clase -->
+  <div class="ej-card">
+    <div class="ej-header">
+      <div class="ej-num">Ejercicio 4 — Clase nueva: CuentaBancaria</div>
+      <div class="ej-title">Practica con una clase diferente</div>
+      <div class="ej-desc">
+        Aplica la metodología a una clase que no está en las diapositivas.
+      </div>
+    </div>
+    <div class="ej-body">
+      <div class="sim-spec">
+        <h4>Especificación de CuentaBancaria</h4>
+        <ul>
+          <li><strong>Constructor:</strong> recibe saldo inicial (≥ 0), si negativo → IllegalArgumentException</li>
+          <li><strong>ingresar(double cantidad):</strong> suma al saldo. Si cantidad ≤ 0 → IllegalArgumentException</li>
+          <li><strong>retirar(double cantidad):</strong> resta al saldo. Si cantidad > saldo → IllegalStateException. Si cantidad ≤ 0 → IllegalArgumentException</li>
+          <li><strong>getSaldo():</strong> devuelve el saldo actual</li>
+        </ul>
+      </div>
+
+      <div class="ej-question">¿Qué tests escribirías para retirar()? → Revela cada uno:</div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--green)"></div>
+          <div class="test-name">retirarReduceSaldo()</div>
+          <span class="badge b-green test-tag">Caso 1 — Normal</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">retirarReduceSaldo</span>() {
+    CuentaBancaria c = <span class="kw">new</span> <span class="fn">CuentaBancaria</span>(<span class="nm">100.0</span>);
+    c.<span class="fn">retirar</span>(<span class="nm">30.0</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">70.0</span>, c.<span class="fn">getSaldo</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--accent)"></div>
+          <div class="test-name">retirarTodoElSaldo()</div>
+          <span class="badge b-blue test-tag">Caso 3 — Límite superior (saldo completo)</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">retirarTodoElSaldo</span>() {
+    CuentaBancaria c = <span class="kw">new</span> <span class="fn">CuentaBancaria</span>(<span class="nm">100.0</span>);
+    c.<span class="fn">retirar</span>(<span class="nm">100.0</span>); <span class="cm">// retirar exactamente todo</span>
+    <span class="fn">assertEquals</span>(<span class="nm">0.0</span>, c.<span class="fn">getSaldo</span>());
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--red)"></div>
+          <div class="test-name">retirarMasDelSaldoLanzaExcepcion()</div>
+          <span class="badge b-red test-tag">Caso 6 — Inválido → excepción</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">retirarMasDelSaldoLanzaExcepcion</span>() {
+    CuentaBancaria c = <span class="kw">new</span> <span class="fn">CuentaBancaria</span>(<span class="nm">50.0</span>);
+    <span class="fn">assertThrows</span>(IllegalStateException.<span class="kw">class</span>,
+        () -> c.<span class="fn">retirar</span>(<span class="nm">100.0</span>));
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--red)"></div>
+          <div class="test-name">retirarCantidadNegativaLanzaExcepcion()</div>
+          <span class="badge b-red test-tag">Caso 6 — Negativo → excepción</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">retirarCantidadNegativaLanzaExcepcion</span>() {
+    CuentaBancaria c = <span class="kw">new</span> <span class="fn">CuentaBancaria</span>(<span class="nm">100.0</span>);
+    <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+        () -> c.<span class="fn">retirar</span>(-<span class="nm">10.0</span>));
+}</pre>
+        </div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-item-head" onclick="toggleTest(this)">
+          <div class="test-dot" style="background:var(--yellow)"></div>
+          <div class="test-name">variasRetiradasAcumulan()</div>
+          <span class="badge b-yellow test-tag">Caso 8 — Acumulado</span>
+        </div>
+        <div class="test-reveal">
+          <pre><span class="an">@Test</span>
+<span class="kw">void</span> <span class="fn">variasRetiradasAcumulan</span>() {
+    CuentaBancaria c = <span class="kw">new</span> <span class="fn">CuentaBancaria</span>(<span class="nm">100.0</span>);
+    c.<span class="fn">retirar</span>(<span class="nm">30.0</span>);
+    c.<span class="fn">retirar</span>(<span class="nm">20.0</span>);
+    <span class="fn">assertEquals</span>(<span class="nm">50.0</span>, c.<span class="fn">getSaldo</span>());
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== SIMULACRO ===== -->
+<div class="section" id="simulacro">
+
+  <div class="card">
+    <div class="card-title">🎯 Simulacro completo de examen</div>
+    <p style="font-size:14px;color:var(--text2)">Te dan la especificación de una clase. Tienes que escribir toda la clase de test. Practica en papel o en el textarea, luego revela la solución.</p>
+  </div>
+
+  <!-- SIMULACRO A -->
+  <div class="card">
+    <div class="card-title" style="color:var(--orange)">📄 Enunciado A — Clase Termostato</div>
+    <div class="sim-spec">
+      <h4>Clase Termostato</h4>
+      <ul>
+        <li><strong>Constructor:</strong> recibe temperatura inicial. Rango válido: 0–40. Si fuera de rango → IllegalArgumentException.</li>
+        <li><strong>setTemperatura(int t):</strong> cambia la temperatura. Rango: 0–40. Si fuera de rango → IllegalArgumentException.</li>
+        <li><strong>getTemperatura():</strong> devuelve la temperatura actual.</li>
+        <li><strong>subirTemperatura(int grados):</strong> suma grados. Si el resultado supera 40, se queda en 40. Si grados ≤ 0 → IllegalArgumentException.</li>
+        <li><strong>bajarTemperatura(int grados):</strong> resta grados. Si el resultado es menor que 0, se queda en 0. Si grados ≤ 0 → IllegalArgumentException.</li>
+      </ul>
+    </div>
+
+    <p style="font-size:14px;color:var(--text2);margin-bottom:10px">Escribe aquí los tests que identificas (solo los nombres y por qué):</p>
+    <textarea rows="10" placeholder="Ej:
+constructorTemperaturaValidaFunciona() → Caso normal constructor
+constructorTemperaturaFueraDeRangoLanzaExcepcion() → Caso 6 excepción
+subirTemperaturaIncrementaCorrectamente() → Caso 1 normal
+subirTemperaturaNoSuperaMaximo() → Caso 4 límite superior
+..."></textarea>
+
+    <button class="reveal-btn" onclick="toggleReveal(this)">👁️ Revelar solución completa</button>
+    <div class="revealed">
+      <pre><span class="kw">import</span> org.junit.jupiter.api.*;
+<span class="kw">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="kw">class</span> <span class="ty">TermostatoTest</span> {
+
+    <span class="cm">// ── Constructor ──────────────────────────────────────────</span>
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">constructorTemperaturaValidaFunciona</span>() {       <span class="cm">// Caso 9</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">20</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">20</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">constructorLimiteInferiorValido</span>() {            <span class="cm">// Caso 2 — límite inferior exacto</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">0</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">0</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">constructorLimiteSuperiorValido</span>() {            <span class="cm">// Caso 3 — límite superior exacto</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">40</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">40</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">constructorPorDebajoDeRangoLanzaExcepcion</span>() {   <span class="cm">// Caso 6</span>
+        <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+            () -> <span class="kw">new</span> <span class="fn">Termostato</span>(-<span class="nm">1</span>));
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">constructorPorEncimaDeRangoLanzaExcepcion</span>() {   <span class="cm">// Caso 6</span>
+        <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+            () -> <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">41</span>));
+    }
+
+    <span class="cm">// ── subirTemperatura ──────────────────────────────────────</span>
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">subirTemperaturaIncrementaCorrectamente</span>() {    <span class="cm">// Caso 1</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">20</span>);
+        t.<span class="fn">subirTemperatura</span>(<span class="nm">5</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">25</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">subirHastaMaximoExacto</span>() {                     <span class="cm">// Caso 3</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">35</span>);
+        t.<span class="fn">subirTemperatura</span>(<span class="nm">5</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">40</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">subirTemperaturaNoSuperaMaximo</span>() {             <span class="cm">// Caso 4</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">38</span>);
+        t.<span class="fn">subirTemperatura</span>(<span class="nm">10</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">40</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">subirGradosNegativosLanzaExcepcion</span>() {         <span class="cm">// Caso 6</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">20</span>);
+        <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+            () -> t.<span class="fn">subirTemperatura</span>(-<span class="nm">5</span>));
+    }
+
+    <span class="cm">// ── bajarTemperatura ──────────────────────────────────────</span>
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">bajarTemperaturaReduceCorrectamente</span>() {       <span class="cm">// Caso 1</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">20</span>);
+        t.<span class="fn">bajarTemperatura</span>(<span class="nm">5</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">15</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">bajarHastaCeroExacto</span>() {                       <span class="cm">// Caso 2</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">5</span>);
+        t.<span class="fn">bajarTemperatura</span>(<span class="nm">5</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">0</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">bajarTemperaturaNoBajaDeMinimo</span>() {            <span class="cm">// Caso 5</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">3</span>);
+        t.<span class="fn">bajarTemperatura</span>(<span class="nm">10</span>);
+        <span class="fn">assertEquals</span>(<span class="nm">0</span>, t.<span class="fn">getTemperatura</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">bajarGradosNegativosLanzaExcepcion</span>() {        <span class="cm">// Caso 6</span>
+        Termostato t = <span class="kw">new</span> <span class="fn">Termostato</span>(<span class="nm">20</span>);
+        <span class="fn">assertThrows</span>(IllegalArgumentException.<span class="kw">class</span>,
+            () -> t.<span class="fn">bajarTemperatura</span>(-<span class="nm">5</span>));
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- SIMULACRO B: más simple, tipo examen -->
+  <div class="card">
+    <div class="card-title" style="color:var(--accent2)">📄 Enunciado B — Clase Contador</div>
+    <div class="sim-spec">
+      <h4>Clase Contador (más simple — tipo examen rápido)</h4>
+      <ul>
+        <li><strong>Constructor:</strong> sin parámetros, contador empieza en 0.</li>
+        <li><strong>incrementar():</strong> suma 1 al contador.</li>
+        <li><strong>decrementar():</strong> resta 1. Si el resultado sería negativo → IllegalStateException.</li>
+        <li><strong>reset():</strong> pone el contador a 0.</li>
+        <li><strong>getValor():</strong> devuelve el valor actual.</li>
+      </ul>
+    </div>
+
+    <textarea rows="8" placeholder="Escribe los nombres de los tests que identificarías..."></textarea>
+
+    <button class="reveal-btn" onclick="toggleReveal(this)">👁️ Revelar solución</button>
+    <div class="revealed">
+      <pre><span class="kw">class</span> <span class="ty">ContadorTest</span> {
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">contadorEmpiezaEnCero</span>() {              <span class="cm">// Caso 9 constructor</span>
+        Contador c = <span class="kw">new</span> <span class="fn">Contador</span>();
+        <span class="fn">assertEquals</span>(<span class="nm">0</span>, c.<span class="fn">getValor</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">incrementarAumentaEnUno</span>() {           <span class="cm">// Caso 1 normal</span>
+        Contador c = <span class="kw">new</span> <span class="fn">Contador</span>();
+        c.<span class="fn">incrementar</span>();
+        <span class="fn">assertEquals</span>(<span class="nm">1</span>, c.<span class="fn">getValor</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">incrementarVariasVecesAcumula</span>() {     <span class="cm">// Caso 8 acumulado</span>
+        Contador c = <span class="kw">new</span> <span class="fn">Contador</span>();
+        c.<span class="fn">incrementar</span>();
+        c.<span class="fn">incrementar</span>();
+        c.<span class="fn">incrementar</span>();
+        <span class="fn">assertEquals</span>(<span class="nm">3</span>, c.<span class="fn">getValor</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">decrementarReduceEnUno</span>() {            <span class="cm">// Caso 1 normal</span>
+        Contador c = <span class="kw">new</span> <span class="fn">Contador</span>();
+        c.<span class="fn">incrementar</span>(); <span class="cm">// valor = 1</span>
+        c.<span class="fn">decrementar</span>();
+        <span class="fn">assertEquals</span>(<span class="nm">0</span>, c.<span class="fn">getValor</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">decrementarEnCeroLanzaExcepcion</span>() {  <span class="cm">// Caso 7 estado especial</span>
+        Contador c = <span class="kw">new</span> <span class="fn">Contador</span>(); <span class="cm">// valor = 0</span>
+        <span class="fn">assertThrows</span>(IllegalStateException.<span class="kw">class</span>,
+            () -> c.<span class="fn">decrementar</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">resetPoneValorACero</span>() {               <span class="cm">// Caso 1 normal reset</span>
+        Contador c = <span class="kw">new</span> <span class="fn">Contador</span>();
+        c.<span class="fn">incrementar</span>();
+        c.<span class="fn">incrementar</span>();
+        c.<span class="fn">reset</span>();
+        <span class="fn">assertEquals</span>(<span class="nm">0</span>, c.<span class="fn">getValor</span>());
+    }
+}</pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== PLANTILLA ===== -->
+<div class="section" id="plantilla">
+
+  <div class="card">
+    <div class="card-title">📋 Plantilla para el examen</div>
+    <div class="warn"><strong>En el examen:</strong> Lee bien la especificación antes de escribir. Identifica primero todos los casos en un borrador, luego escríbelos.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗂️ Estructura completa de clase de test</div>
+    <pre><span class="kw">import</span> org.junit.jupiter.api.*;
+<span class="kw">import static</span> org.junit.jupiter.api.Assertions.*;
+
+<span class="kw">class</span> <span class="ty">MiClaseTest</span> {   <span class="cm">// mismo nombre + Test</span>
+
+    <span class="kw">private</span> MiClase objeto;   <span class="cm">// opcional</span>
+
+    <span class="an">@BeforeEach</span>               <span class="cm">// se ejecuta antes de cada test</span>
+    <span class="kw">void</span> <span class="fn">setUp</span>() {
+        objeto = <span class="kw">new</span> <span class="fn">MiClase</span>(...);
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">nombreMetodoSituacionEsperada</span>() {
+        <span class="cm">// Arrange — estado inicial</span>
+        MiClase m = <span class="kw">new</span> <span class="fn">MiClase</span>(...);
+
+        <span class="cm">// Act — ejecutar el método</span>
+        m.<span class="fn">metodo</span>(...);
+
+        <span class="cm">// Assert — comprobar resultado</span>
+        <span class="fn">assertEquals</span>(esperado, m.<span class="fn">getAlgo</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">metodoLanzaExcepcionCuandoInvalido</span>() {
+        MiClase m = <span class="kw">new</span> <span class="fn">MiClase</span>(...);
+        <span class="fn">assertThrows</span>(TipoExcepcion.<span class="kw">class</span>,
+            () -> m.<span class="fn">metodo</span>(valorInvalido));
+    }
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Checklist mental antes de entregar</div>
+    <ul class="checklist" id="checklist">
+      <li onclick="checkItem(this)"><div class="check-box">✓</div><div class="check-text"><strong>Caso normal</strong> — ¿probé el caso más básico de cada método?</div></li>
+      <li onclick="checkItem(this)"><div class="check-box">✓</div><div class="check-text"><strong>Límites</strong> — ¿probé el valor mínimo y máximo exactos?</div></li>
+      <li onclick="checkItem(this)"><div class="check-box">✓</div><div class="check-text"><strong>Superar límites</strong> — ¿qué pasa si se intenta superar el máximo / bajar del mínimo?</div></li>
+      <li onclick="checkItem(this)"><div class="check-box">✓</div><div class="check-text"><strong>Excepciones</strong> — ¿probé que los valores inválidos lanzan excepción con assertThrows?</div></li>
+      <li onclick="checkItem(this)"><div class="check-box">✓</div><div class="check-text"><strong>Estado especial</strong> — ¿hay estados del objeto que cambien el comportamiento? (muerto, vacío…)</div></li>
+      <li onclick="checkItem(this)"><div class="check-box">✓</div><div class="check-text"><strong>Constructor</strong> — ¿probé que inicializa todos los atributos correctamente?</div></li>
+      <li onclick="checkItem(this)"><div class="check-box">✓</div><div class="check-text"><strong>@Test + void</strong> — ¿todos los métodos de test tienen las anotaciones y devuelven void?</div></li>
+      <li onclick="checkItem(this)"><div class="check-box">✓</div><div class="check-text"><strong>Nombre descriptivo</strong> — ¿los nombres explican qué se prueba y en qué situación?</div></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 Asserts más usados — referencia rápida</div>
+    <pre><span class="cm">// Igualdad de valor</span>
+<span class="fn">assertEquals</span>(esperado, resultado);
+
+<span class="cm">// Condición</span>
+<span class="fn">assertTrue</span>(resultado > <span class="nm">0</span>);
+<span class="fn">assertFalse</span>(resultado < <span class="nm">0</span>);
+
+<span class="cm">// Null</span>
+<span class="fn">assertNull</span>(objeto);
+<span class="fn">assertNotNull</span>(objeto);
+
+<span class="cm">// Excepción</span>
+<span class="fn">assertThrows</span>(MiExcepcion.<span class="kw">class</span>, () -> metodo(valorMalo));
+
+<span class="cm">// No excepción</span>
+<span class="fn">assertDoesNotThrow</span>(() -> metodo(valorBueno));</pre>
+  </div>
+
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleCaso(head) {
+  const body = head.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function toggleTest(head) {
+  const reveal = head.nextElementSibling;
+  reveal.classList.toggle('open');
+}
+
+function toggleReveal(btn) {
+  const revealed = btn.nextElementSibling;
+  revealed.classList.toggle('open');
+  btn.textContent = revealed.classList.contains('open') ? '🙈 Ocultar solución' : '👁️ Revelar solución completa';
+}
+
+function checkItem(li) {
+  li.classList.toggle('done');
+}
+</script>
+</body>
+</html>
